@@ -87,11 +87,11 @@ int main(int argc, char const *argv[])
 
     int numOfMessages = 15;
 
-    messenger.sendSMS("+12064464557", "This is an automated message to inform you that your device has been compromised.");
+    messenger.sendSMS("+###########", "This is an automated message to inform you that your device has been compromised.");
     sleep(3);
     for (size_t i = 0; i < numOfMessages; i++)
     {
-        messenger.sendSMS("+12064464557", "alarm");
+        messenger.sendSMS("+###########", "alarm");
         std::cout << "message sent: " << i << std::endl; 
         sleep(2);
     }
