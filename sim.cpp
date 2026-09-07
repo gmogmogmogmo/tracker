@@ -106,7 +106,16 @@ int main(int argc, char const *argv[])
 {
     Sim messenger("/dev/ttyUSB2", "/dev/ttyUSB3");
 
-    messenger.sendSMS("+13104844082", "test");
+    int numOfMessages = 15;
+
+    messenger.sendSMS("+12064464557", "This is an automated message to inform you that your device has been compromised.");
+    sleep(3);
+    for (size_t i = 0; i < numOfMessages; i++)
+    {
+        messenger.sendSMS("+12064464557", "nigger");
+        std::cout << "message sent: " << i << std::endl; 
+        sleep(2);
+    }
     
     
     return 0;
