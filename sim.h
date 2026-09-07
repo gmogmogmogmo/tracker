@@ -12,10 +12,10 @@ constexpr size_t LONGITUDE_DIRECTION_FIELD = 4;
 
 class Sim
 {
-private:
+private: 
     int gpsFd;
-    int fd_two;
-    bool validatefd();
+    int cellFd;
+    bool validatefd(int fd, const char* device);
     void sendATCommand(int fd, const std::string& command);
 public:
     Sim(const char* device, const char* deviceTwo);

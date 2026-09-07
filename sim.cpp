@@ -5,29 +5,29 @@
 #include <string>
 #include <vector>
 
-Sim::Sim(const char* device, const char* deviceTwo){
-    gpsFd = open(device, O_RDWR);
-    if (gpsFd == -1)
-    {
-        std::cerr << "Failed to open " << device << std::endl;
-        return;
-    }
-    fd_two = open(deviceTwo, O_RDWR);
-
-
-
+Sim::Sim(const char* gpsPort, const char* cellPort){
+    gpsFd = open(gpsPort, O_RDWR);
+    if(!(validatefd(gpsFd, gpsPort))) return;
+    cellFd = open(cellPort, O_RDWR);
+    if(!(validatefd(cellFd, cellPort))) return;
+    
     initGPS();
 
     //command sets port to listen for incoming messages 
     //sendATCommand(fd_two, "AT+CNMI=2,2,0,0,0");
     //turn off echo mode ternimal
-    sendATCommand(fd_two, "ATE0");
+    sendATCommand(cellFd, "ATE0");
 
 }
-bool Sim::validatefd(){
-    
+bool Sim::validatefd(int fd, const char* device){
+    if(fd == -1){
+        std::cerr << "failed to open: " << device << "\n";
+        return false;
+    }
+    return true;
 }
 void Sim::initGPS(){
+    //ATcommands to start up gps stream 
     sendATCommand(gpsFd, "AT+CGNSPWR=1");
     sendATCommand(gpsFd, "AT+CGNSTST=1");
 }
@@ -82,18 +82,18 @@ void Sim::readGPS(){
 void Sim::sendSMS(std::string phoneNumber, std::string message){
     char ctrlZ = 0x1A;
     std::string command = "AT+CMGS=\"" + phoneNumber + "\"";
-    sendATCommand(fd_two,"AT+CMGF=1");
+    sendATCommand(cellFd,"AT+CMGF=1");
     usleep(300000);
-    sendATCommand(fd_two, command);
-    write(fd_two, message.c_str(), message.size());
-    write(fd_two, &ctrlZ, 1);
+    sendATCommand(cellFd, command);
+    write(cellFd, message.c_str(), message.size());
+    write(cellFd, &ctrlZ, 1);
 }
 void Sim::signalStrength(){
     sendATCommand()
 }
 std::string Sim::readReturnSMS(){
     char buff[256] = {0};             
-    int n = read(fd_two, buff, 256);   
+    int n = read(cellFd, buff, 256);   
     if (n > 0) {
         return std::string(buff, n);   // only use the actual bytes read
     }
