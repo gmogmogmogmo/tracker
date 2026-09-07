@@ -11,7 +11,7 @@ LED ledThree(gpioPinTwentyThree);
 
 Button buttonOne(gpioPinNumberSix);
 
-Sim gps("/dev/ttyUSB2");
+Sim waveshare("/dev/ttyUSB2", "/dev/ttyUSB3");
 
 bool ledModeSetup(){
     std::cout << "Tap button to engage LED mode. " << std::endl;
@@ -76,3 +76,6 @@ void systemOffline(){
 
 //AT+CMGF=1
 //AT+CMGS="+13104844082"
+
+//AT+CSMP=17,167,0,0 - so 
+//AT+CNMI=2,2,0,0,0

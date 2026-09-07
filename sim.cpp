@@ -6,32 +6,31 @@
 #include <vector>
 
 Sim::Sim(const char* device, const char* deviceTwo){
-    fd = open(device, O_RDWR);
-    if (fd == -1)
+    gpsFd = open(device, O_RDWR);
+    if (gpsFd == -1)
     {
         std::cerr << "Failed to open " << device << std::endl;
         return;
     }
     fd_two = open(deviceTwo, O_RDWR);
 
+
+
     initGPS();
+
+    //command sets port to listen for incoming messages 
+    //sendATCommand(fd_two, "AT+CNMI=2,2,0,0,0");
+    //turn off echo mode ternimal
+    sendATCommand(fd_two, "ATE0");
+
+}
+bool Sim::validatefd(){
+    
 }
 void Sim::initGPS(){
-    sendATCommand(fd, "AT+CGNSPWR=1");
-    sendATCommand(fd, "AT+CGNSTST=1");
+    sendATCommand(gpsFd, "AT+CGNSPWR=1");
+    sendATCommand(gpsFd, "AT+CGNSTST=1");
 }
-void Sim::sendSMS(std::string phoneNumber, std::string message){
-    char ctrlZ = 0x1A;
-    std::string command = "AT+CMGS=\"" + phoneNumber + "\"";
-    sendATCommand(fd_two,"AT+CMGF=1");
-    
-    sendATCommand(fd_two, command);
-    
-    write(fd_two, message.c_str(), message.size());
-    write(fd_two, &ctrlZ, 1);
-
-}
-
 void Sim::sendATCommand(int fd, const std::string& command){
     std::string cmd = command + "\r\n";
     write(fd, cmd.c_str(), cmd.size());
@@ -57,7 +56,7 @@ void Sim::reformatData(const std::string& gpsData){
     std::cout << "Latitude Direction: " << latitudeDirection << std::endl;
     std::cout << "Longitude Direction: " << longitudeDirection << std::endl;
 }
-void Sim::readData(){
+void Sim::readGPS(){
     bool foundGNGGA = false;
     char temp[256];
     std::string data;
@@ -67,7 +66,7 @@ void Sim::readData(){
     std::cout << "Here is the coordinates" << std::endl;
 
     while(!(foundGNGGA)){
-        bytesRead = read(fd, temp, 256);
+        bytesRead = read(gpsFd, temp, 256);
         data.append(temp, bytesRead);
         if(data.find("$GNGGA") != std::string::npos){
             start = data.find("$GNGGA");
@@ -80,22 +79,38 @@ void Sim::readData(){
     reformatData(location); 
 
 }
+void Sim::sendSMS(std::string phoneNumber, std::string message){
+    char ctrlZ = 0x1A;
+    std::string command = "AT+CMGS=\"" + phoneNumber + "\"";
+    sendATCommand(fd_two,"AT+CMGF=1");
+    usleep(300000);
+    sendATCommand(fd_two, command);
+    write(fd_two, message.c_str(), message.size());
+    write(fd_two, &ctrlZ, 1);
+}
+void Sim::signalStrength(){
+    sendATCommand()
+}
+std::string Sim::readReturnSMS(){
+    char buff[256] = {0};             
+    int n = read(fd_two, buff, 256);   
+    if (n > 0) {
+        return std::string(buff, n);   // only use the actual bytes read
+    }
+    return "";
+}
 
+
+//read bytes function 
 int main(int argc, char const *argv[])
 {
     Sim messenger("/dev/ttyUSB2", "/dev/ttyUSB3");
 
-    int numOfMessages = 15;
-
-    messenger.sendSMS("+12064464557", "This is an automated message to inform you that your device has been compromised.");
-    sleep(3);
-    for (size_t i = 0; i < numOfMessages; i++)
-    {
-        messenger.sendSMS("+12064464557", "nigger");
-        std::cout << "message sent: " << i << std::endl; 
-        sleep(2);
-    }
+    messenger.sendSMS("+13104844082", "test");
     
-
+    
     return 0;
 }
+
+
+//check for signal quality

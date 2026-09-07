@@ -13,16 +13,19 @@ constexpr size_t LONGITUDE_DIRECTION_FIELD = 4;
 class Sim
 {
 private:
-    int fd;
+    int gpsFd;
     int fd_two;
+    bool validatefd();
     void sendATCommand(int fd, const std::string& command);
 public:
     Sim(const char* device, const char* deviceTwo);
+    void readGPS();
+    void sendSMS(std::string phoneNumber, std::string message);
+    void signalStrength();
+    std::string readReturnSMS();
 
     //HELPER FUNCTIONS
     void initGPS();
-    void readData();
-    void sendSMS(std::string phoneNumber, std::string message);
     std::string getField(const std::string& gpsData, const std::vector<size_t>& commaPos, size_t field);
     void reformatData(const std::string& gpsData);
     //~Sim();
