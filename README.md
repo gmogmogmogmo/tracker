@@ -1,5 +1,5 @@
 ## Asset tracker ##
-
+A GPS-based tracker that finds a device's real-time location and sends updates to the user by SMS.
 ## Project status (in progress)
 
 ## Wiring schematic 
