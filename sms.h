@@ -1,36 +1,21 @@
-#ifndef SIM_H
-#define SIM_H
+#ifndef SMS_H
+#define SMS_H
 
 #include <string>
-#include <vector>
 
-constexpr size_t TIME_FIELD = 0;
-constexpr size_t LATITUDE_FIELD = 1;
-constexpr size_t LATITUDE_DIRECTION_FIELD = 2;
-constexpr size_t LONGITUDE_FIELD = 3;
-constexpr size_t LONGITUDE_DIRECTION_FIELD = 4;
 
-class Sim
-{
-private: 
-    int gpsFd;
+class Sms {
+    private:
     int cellFd;
     bool validatefd(int fd, const char* device);
     void sendATCommand(int fd, const std::string& command);
-public:
-    Sim(const char* device, const char* deviceTwo);
-    void readGPS();
+    public:
+    Sms(const char* cellPort);
+    void initSMS();
     void sendSMS(std::string phoneNumber, std::string message);
-    void signalStrength();
     std::string readReturnSMS();
-
-    //HELPER FUNCTIONS
-    void initGPS();
-    std::string getField(const std::string& gpsData, const std::vector<size_t>& commaPos, size_t field);
-    void reformatData(const std::string& gpsData);
-    //~Sim();
+    void signalStrength();
 };
-
 
 #endif
 
